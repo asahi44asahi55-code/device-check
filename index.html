@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>デバイス診断</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-color: #f8fafc;
+      --accent-color: #38bdf8;
+      --accent-hover: #0284c7;
+      --sub-text: #94a3b8;
+      --detail-bg: #0f172a;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .container {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 32px 24px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+    }
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    p.desc {
+      color: var(--sub-text);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .btn {
+      background-color: var(--accent-color);
+      color: #0f172a;
+      border: none;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+    .btn:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+    }
+    .hidden {
+      display: none;
+    }
+    /* 折りたたみ詳細スタイル */
+    details {
+      background-color: var(--detail-bg);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      text-align: left;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+      color: var(--accent-color);
+      outline: none;
+    }
+    .axis-list {
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+    .highlight-box {
+      margin-top: 10px;
+      padding: 10px;
+      background-color: rgba(56, 189, 248, 0.1);
+      border-left: 3px solid var(--accent-color);
+      border-radius: 4px;
+    }
+    .result-card {
+      background-color: var(--detail-bg);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 20px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- ① トップ画面 -->
+    <div id="step-1">
+      <h1>デバイス診断</h1>
+      <p class="desc">あなたに合ったデバイスを診断します</p>
+      <button class="btn" onclick="nextStep(2)">診断開始</button>
+    </div>
+
+    <!-- ② デバイス選択 -->
+    <div id="step-2" class="hidden">
+      <h1>どのデバイスを診断しますか？</h1>
+      <p class="desc">診断したい項目を選んでください</p>
+      <div class="btn-group">
+        <button class="btn" onclick="selectDevice('keyboard')">⌨️ キーボード</button>
+        <button class="btn" style="opacity: 0.5; cursor: not-allowed;">🖱️ マウス (準備中)</button>
+        <button class="btn" style="opacity: 0.5; cursor: not-allowed;">🎮 PAD (準備中)</button>
+      </div>
+    </div>
+
+    <!-- ③ 質問1：押し心地 -->
+    <div id="step-q1" class="hidden">
+      <h1>好きな押し心地は？</h1>
+      <p class="desc">直感で気になる感覚を選んでください</p>
+      
+      <div class="btn-group">
+        <button class="btn" onclick="answerQ1('軽い')">軽い</button>
+        <button class="btn" onclick="answerQ1('普通')">普通</button>
+        <button class="btn" onclick="answerQ1('重い')">重い</button>
+      </div>
+
+      <!-- 軸の詳細説明（アコーディオン） -->
+      <details>
+        <summary>🔍 各軸の特徴・詳細を見る</summary>
+        <div class="axis-list">
+          🔴 <strong>赤軸</strong> — 軽い・なめらか・静かめ。ゲーム向き<br>
+          🟤 <strong>茶軸</strong> — 軽いクリック感・万能<br>
+          🔵 <strong>青軸</strong> — はっきりしたクリック感・音が大きい<br>
+          ⚫ <strong>黒軸</strong> — 重め・なめらか<br>
+          ⚪ <strong>銀軸（スピード軸）</strong> — 作動点が浅く高速入力向き<br>
+          🟢 <strong>緑軸</strong> — 青軸より重め・クリック感強め<br>
+          🟡 <strong>黄軸</strong> — 軽め・なめらか<br>
+          🟣 <strong>紫軸</strong> — メーカーによって特性が違う
+          
+          <div class="highlight-box">
+            ⚡ <strong>特殊・ゲーミング系</strong><br>
+            ラピッドトリガー対応磁気（Hall Effect）スイッチ<br>
+            ※ゲームをガチでプレイする人にはまずこれがおすすめ！
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ④ 質問2：打鍵音 -->
+    <div id="step-q2" class="hidden">
+      <h1>打鍵音は？</h1>
+      <p class="desc">好みの音の大きさを選んでください</p>
+      <div class="btn-group">
+        <button class="btn" onclick="answerQ2('静か')">静か</button>
+        <button class="btn" onclick="answerQ2('普通')">普通</button>
+        <button class="btn" onclick="answerQ2('大きめ')">大きめ</button>
+      </div>
+    </div>
+
+    <!-- ⑤ 質問3：用途 -->
+    <div id="step-q3" class="hidden">
+      <h1>用途は？</h1>
+      <p class="desc">主な使い方を選んでください</p>
+      <div class="btn-group">
+        <button class="btn" onclick="answerQ3('ゲーミング')">🎮 ゲーミング</button>
+        <button class="btn" onclick="answerQ3('普段使い')">💻 普段使い</button>
+        <button class="btn" onclick="answerQ3('両方')">🎮＋💻 両方</button>
+      </div>
+    </div>
+
+    <!-- ⑥ 診断結果 -->
+    <div id="step-result" class="hidden">
+      <h1>診断結果</h1>
+      <p class="desc">あなたにおすすめのキーボードタイプはこちら！</p>
+      <div id="result-text" class="result-card"></div>
+      <br>
+      <button class="btn" onclick="resetQuiz()">もう一度診断する</button>
+    </div>
+  </div>
+
+  <script>
+    let answers = {};
+
+    function hideAll() {
+      const steps = ['step-1', 'step-2', 'step-q1', 'step-q2', 'step-q3', 'step-result'];
+      steps.forEach(id => document.getElementById(id).classList.add('hidden'));
+    }
+
+    function nextStep(stepNum) {
+      hideAll();
+      document.getElementById('step-' + stepNum).classList.remove('hidden');
+    }
+
+    function selectDevice(type) {
+      if (type === 'keyboard') {
+        hideAll();
+        document.getElementById('step-q1').classList.remove('hidden');
+      }
+    }
+
+    function answerQ1(val) {
+      answers.feel = val;
+      hideAll();
+      document.getElementById('step-q2').classList.remove('hidden');
+    }
+
+    function answerQ2(val) {
+      answers.sound = val;
+      hideAll();
+      document.getElementById('step-q3').classList.remove('hidden');
+    }
+
+    function answerQ3(val) {
+      answers.use = val;
+      showResult();
+    }
+
+    function showResult() {
+      hideAll();
+      document.getElementById('step-result').classList.remove('hidden');
+      
+      let resHtml = `<strong>選択した条件：</strong><br>`;
+      resHtml += `・押し心地：${answers.feel}<br>`;
+      resHtml += `・打鍵音：${answers.sound}<br>`;
+      resHtml += `・用途：${answers.use}<br><br>`;
+
+      if (answers.use === 'ゲーミング') {
+        resHtml += `💡 <strong>おすすめ：</strong><br>高速入力ができる<strong>ラピッドトリガー対応の磁気スイッチキーボード</strong>や、反応が早い<strong>銀軸・赤軸</strong>が最適です！`;
+      } else if (answers.feel === '軽い' && answers.sound === '静か') {
+        resHtml += `💡 <strong>おすすめ：</strong><br>静音性に優れた<strong>赤軸</strong>や<strong>静音赤軸</strong>のキーボードがピッタリです！`;
+      } else if (answers.sound === '大きめ') {
+        resHtml += `💡 <strong>おすすめ：</strong><br>心地よいクリック感と打鍵音が楽しめる<strong>青軸・緑軸</strong>がおすすめです！`;
+      } else {
+        resHtml += `💡 <strong>おすすめ：</strong><br>バランスが良く万能な<strong>茶軸</strong>や<strong>赤軸</strong>のメカニカルキーボードがおすすめです！`;
+      }
+
+      document.getElementById('result-text').innerHTML = resHtml;
+    }
+
+    function resetQuiz() {
+      answers = {};
+      hideAll();
+      document.getElementById('step-1').classList.remove('hidden');
+    }
+  </script>
+
+</body>
+</html>
