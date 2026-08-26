@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>フォートナイト PAD診断ツール</title>
+  <style>
+    :root {
+      --primary: #5865F2;
+      --accent: #FEE75C;
+      --bg: #0f1015;
+      --card-bg: #1e1f29;
+      --text: #ffffff;
+      --btn-hover: #4752c4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: bold;
+      padding: 4px 10px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      margin: 0;
+      color: #fff;
+      line-height: 1.4;
+    }
+
+    .progress {
+      font-size: 0.85rem;
+      color: #8e9297;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .question-box {
+      font-size: 1.1rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .btn {
+      width: 100%;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(255,255,255,0.12);
+      color: white;
+      padding: 16px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+    }
+
+    .btn:active {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(0.98);
+    }
+
+    /* 結果画面 */
+    .result-card {
+      text-align: center;
+    }
+
+    .result-title {
+      font-size: 0.9rem;
+      color: #8e9297;
+      margin-bottom: 5px;
+    }
+
+    .pad-title {
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 0 0 15px 0;
+    }
+
+    .pad-desc {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      text-align: left;
+      background: rgba(0,0,0,0.3);
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .affiliate-btn {
+      display: block;
+      width: 100%;
+      background: #ff9900;
+      color: #111;
+      font-weight: bold;
+      font-size: 1.05rem;
+      text-decoration: none;
+      padding: 16px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(255, 153, 0, 0.3);
+      margin-bottom: 12px;
+    }
+
+    .retry-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #aaa;
+      text-align: center;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span class="badge">Fortnite 診断</span>
+    <h1>キーマウ勢向け<br>おすすめPAD診断</h1>
+  </div>
+
+  <!-- 質問エリア -->
+  <div id="quiz-area">
+    <div class="progress" id="progress">第 1 問 / 全 3 問</div>
+    <div class="question-box" id="question-text">質問を読み込んでいます...</div>
+    <div id="options"></div>
+  </div>
+
+  <!-- 結果エリア -->
+  <div id="result-area" class="result-card hidden">
+    <div class="result-title">あなたに最適なパッドは...</div>
+    <div class="pad-title" id="pad-name">パッド名</div>
+    <div class="pad-desc" id="pad-desc">説明文</div>
+
+    <!-- ここにアフィリエイトリンクを設定（後からURL差し替え可能） -->
+    <a id="buy-btn" href="#" target="_blank" class="affiliate-btn">🛒 Amazonで価格を見る</a>
+
+    <button class="btn retry-btn" onclick="resetQuiz()">もう一度診断する</button>
+  </div>
+</div>
+
+<script>
+  const quizData = [
+    {
+      q: "ご予算はどのくらいですか？",
+      options: [
+        { text: "💰 1万円以下（まずは試したい）", val: "cheap" },
+        { text: "⚖️ 1万〜2.5万円（バランス重視）", val: "mid" },
+        { text: "🚀 2.5万円以上（勝率重視のプロ仕様）", val: "high" }
+      ]
+    },
+    {
+      q: "建築・編集で使う「背面ボタン」は欲しい？",
+      options: [
+        { text: "絶対に欲しい（複数ボタン操作したい）", val: "paddles" },
+        { text: "不要 / モンハン持ちをする予定", val: "no_paddles" }
+      ]
+    },
+    {
+      q: "キーマウから移行にあたって重視するポイントは？",
+      options: [
+        { text: "スティックが壊れにくい（ドリフト防止）", val: "durability" },
+        { text: "マウスみたいなカチカチした押し心地", val: "clicky" },
+        { text: "純正品の安心感・クセのなさ", val: "standard" }
+      ]
+    }
+  ];
+
+  const padResults = {
+    cheap: {
+      name: "GameSir G7 SE",
+      desc: "【コスパ＆耐久性最強】<br>磁気センサー搭載で、スティックが勝手に動く「ドリフト現象」がほぼ起きない！約7,000円台で買えて背面ボタンも2個ついており、キーマウからの移行に一番おすすめです。",
+      amazon: "https://www.amazon.co.jp/s?k=GameSir+G7+SE"
+    },
+    high_paddles: {
+      name: "Victrix Pro BFG",
+      desc: "【建築・編集の爆速化モデル】<br>背面ボタン4個＋マウスクリックのような浅いトリガー設定が可能。キーマウ並みのボタン配置ができるため、プロやガチ勢に選ばれています。",
+      amazon: "https://www.amazon.co.jp/s?k=Victrix+Pro+BFG"
+    },
+    standard: {
+      name: "PS5純正 DualSense Edge",
+      desc: "【プロ愛用の最高峰純正パッド】<br>癖のない持ちやすさと、背面ボタン・スティック交換機能が合体。後悔したくない方や、安心感を重視するならコレ一択です。",
+      amazon: "https://www.amazon.co.jp/s?k=DualSense+Edge"
+    }
+  };
+
+  let currentQ = 0;
+  let answers = [];
+
+  function loadQuestion() {
+    const q = quizData[currentQ];
+    document.getElementById("progress").textContent = `第 ${currentQ + 1} 問 / 全 ${quizData.length} 問`;
+    document.getElementById("question-text").textContent = q.q;
+
+    const optionsContainer = document.getElementById("options");
+    optionsContainer.innerHTML = "";
+
+    q.options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.textContent = opt.text;
+      btn.onclick = () => selectOption(opt.val);
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function selectOption(val) {
+    answers.push(val);
+    currentQ++;
+
+    if (currentQ < quizData.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("quiz-area").classList.add("hidden");
+    document.getElementById("result-area").classList.remove("hidden");
+
+    let resultKey = "standard";
+
+    if (answers[0] === "cheap") {
+      resultKey = "cheap";
+    } else if (answers[0] === "high" || answers[1] === "paddles") {
+      resultKey = "high_paddles";
+    }
+
+    const res = padResults[resultKey];
+    document.getElementById("pad-name").textContent = res.name;
+    document.getElementById("pad-desc").innerHTML = res.desc;
+    document.getElementById("buy-btn").href = res.amazon;
+  }
+
+  function resetQuiz() {
+    currentQ = 0;
+    answers = [];
+    document.getElementById("result-area").classList.add("hidden");
+    document.getElementById("quiz-area").classList.remove("hidden");
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
